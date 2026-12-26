@@ -15,11 +15,15 @@ jobs:
       - name: Increase git postBuffer
         run: git config --global http.postBuffer 524288000
 
+      
       - uses: actions/checkout@v4
+        env:
+          GIT_SSH_COMMAND: "ssh -o HostKeyAlgorithms=+ssh-rsa"
         with:
           fetch-depth: 0
 
-    
+       
+        
 
       - uses: actions/setup-java@v4
         with:
