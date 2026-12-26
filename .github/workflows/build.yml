@@ -1,29 +1,43 @@
-
-name: Build APK
+name: Build
 
 on:
   push:
-    branches: [main]
+    branches: [ "**" ]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+
+    permissions:
+      contents: read
 
     steps:
-      - name: Increase git postBuffer
-        run: git config --global http.postBuffer 524288000
+      - name: Checkout repository (SHA-256 safe)
+        run: |
+          rm -rf .git
+          git init --object-format=sha256
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git fetch --depth=1 origin "${{ github.ref_name }}"
+          git checkout -B "${{ github.ref_name }}" FETCH_HEAD
 
-      
-      - uses: actions/checkout@v4
-        env:
-          GIT_SSH_COMMAND: "ssh -o HostKeyAlgorithms=+ssh-rsa"
+      - name: Set up JDK
+        uses: actions/setup-java@v4
         with:
-          fetch-depth: 0
+          distribution: temurin
+          java-version: "17"
 
-       
-        
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build APK
+        run: flutter build apk --release
 
       - uses: actions/setup-java@v4
         with:
